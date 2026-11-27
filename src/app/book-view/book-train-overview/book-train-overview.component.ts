@@ -31,8 +31,20 @@ export class BookTrainOverviewComponent implements OnInit {
   displayedColumns: string[] = ['id', 'date', 'accuracy', 'delete'];
   data = new Array<DataRow>();
 
-  private readonly operations = [AlgorithmTypes.StaffLinesPC, AlgorithmTypes.SymbolsPC, AlgorithmTypes.TextCalamari, AlgorithmTypes.End2EndSwin,
-    AlgorithmTypes.End2EndConvNeXt];
+  // The algorithms a book can have own models for, i.e. the ones that can be trained.
+  // Mirrors TRAIN_OPERATIONS on the server (restapi/operationworker/workerresources.py):
+  // asking for the models of an algorithm the server does not register answers 500, since
+  // Step.meta() raises for it. Models of algorithms that are gone (the TensorFlow staff
+  // line and symbol steps, calamari) stay listed in the administrative models view, which
+  // reads the model directories of a book instead of a fixed list of algorithms.
+  private readonly operations = [
+    AlgorithmTypes.StaffLinePCTorch,
+    AlgorithmTypes.LayoutDropCapitalYolo,
+    AlgorithmTypes.SymbolsPCTorch,
+    AlgorithmTypes.TextGuppy,
+    AlgorithmTypes.End2EndSwin,
+    AlgorithmTypes.End2EndConvNeXt,
+  ];
   private readonly dataOperations = new Map<AlgorithmTypes, AvailableModels>();
 
   ngOnInit() {
@@ -50,7 +62,9 @@ export class BookTrainOverviewComponent implements OnInit {
 
 
   private refreshForOperation(op: AlgorithmTypes) {
-    this.http.get<AvailableModels>(this.book.operationUrl(op, '/models')).subscribe(
+    // 'models', not '/models': operationUrl joins with a slash itself and the leading one
+    // produced requests to .../operation/<op>//models
+    this.http.get<AvailableModels>(this.book.operationUrl(op, 'models')).subscribe(
       r => {
         r.book_models.forEach(bm => this.data.push({
           modelMeta: bm,

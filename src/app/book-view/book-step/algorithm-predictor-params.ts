@@ -258,8 +258,10 @@ export const algorithmGroupTypesMapping = new Map<AlgorithmGroups, AlgorithmType
     [AlgorithmGroups.StaffLines, [AlgorithmTypes.StaffLinePCTorch]], // deactivated: AlgorithmTypes.StaffLinesPC
     [AlgorithmGroups.StaffLinesCorrection, [AlgorithmTypes.StaffLinesCorrection]],
     [AlgorithmGroups.Layout, [AlgorithmTypes.LayoutSimpleLyrics, AlgorithmTypes.LayoutComplexStandard]],
-    [AlgorithmGroups.Symbols, [AlgorithmTypes.SymbolsPCTorch,  AlgorithmTypes.SymbolsSQ2SQNautilus]], // deactivated: AlgorithmTypes.SymbolsPC,
-    [AlgorithmGroups.Text, [AlgorithmTypes.TextGuppy, AlgorithmTypes.TextNautilus, AlgorithmTypes.TextLLM]], // deactivated: AlgorithmTypes.TextCalamari,
+    // deactivated: SymbolsPC, SymbolsSQ2SQNautilus — not registered in omr/steps/step.py on
+    // the server, so predicting with them fails; offering them here only produces 500s
+    [AlgorithmGroups.Symbols, [AlgorithmTypes.SymbolsPCTorch]],
+    [AlgorithmGroups.Text, [AlgorithmTypes.TextGuppy, AlgorithmTypes.TextLLM]], // deactivated: TextCalamari, TextNautilus (see above)
     [AlgorithmGroups.Syllables, [AlgorithmTypes.SyllablesFromTextTorch, AlgorithmTypes.SyllablesInOrder] ], // deactivated: AlgorithmTypes.SyllablesFromText,
     [AlgorithmGroups.Documents, [AlgorithmTypes.TextDocuments]],
     [AlgorithmGroups.End2End, [AlgorithmTypes.End2EndSwin, AlgorithmTypes.End2EndConvNeXt]],
