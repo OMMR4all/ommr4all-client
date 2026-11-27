@@ -2,7 +2,7 @@ import { EventEmitter, Injectable, Output, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {catchError, distinctUntilChanged, finalize, map, shareReplay, switchMap} from 'rxjs/operators';
 import {UserIdleService} from '../common/user-idle.service';
-import {BehaviorSubject, Observable, of} from 'rxjs';
+import {BehaviorSubject, Observable, of, Subject} from 'rxjs';
 import {Router} from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -80,7 +80,15 @@ export class AuthenticationService {
 
   private _user = new BehaviorSubject<AuthenticatedUser>(restoreSession());
   private _loggedIn = new BehaviorSubject<boolean>(!!this._user.getValue());
+  private _sessionEnded = new Subject<void>();
   get loggedInObs() { return this._loggedIn.asObservable(); }
+  /**
+   * Emits when a session ended on its own -- an expiry nobody was waiting on, or the idle
+   * timeout -- never on an explicit logout. A view that is unusable without a session can
+   * subscribe to send the user to the login page instead of leaving them with the snackbar
+   * (`loggedInObs` cannot be used for that: it also fires when the user logs out on purpose).
+   */
+  get sessionEndedObs() { return this._sessionEnded.asObservable(); }
   get userObs() { return this._user.asObservable(); }
   get user(): AuthenticatedUser { return this._user.getValue(); }
   get username(): string { return this.user?.username; }
@@ -219,11 +227,13 @@ export class AuthenticationService {
    *
    * Used for expiries nobody was waiting on and for the idle timeout. The snackbar offers
    * the way back instead of navigating there: whatever is on screen may still be worth
-   * reading, and public pages stay perfectly usable logged out.
+   * reading, and public pages stay perfectly usable logged out. Views where that does not
+   * hold take the user to the login page themselves, via `sessionEndedObs`.
    */
   expireSession(): false {
     if (this.isLoggedOut()) { return false; }
     this.logout();
+    this._sessionEnded.next();
     const url = this.router.url.split('?')[0];
     const ref = this.snackBar.open(
       $localize`:@@sessionEndedNotice:Your session has ended. Log in again to continue working.`,

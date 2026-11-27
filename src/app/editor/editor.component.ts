@@ -197,6 +197,7 @@ export class EditorComponent implements OnInit, OnDestroy, AfterViewChecked {
     this._subscription.add(this.editorService.pageStateObs.subscribe(page => {
       this.pollStatus();
     }));
+    this._subscription.add(this.auth.sessionEndedObs.subscribe(() => this.onSessionEnded()));
     this.ngZone.runOutsideAngular(() => {
       interval(5000).pipe(
         takeUntilDestroyed(this.destroyRef) // Automatically stops ticking when component dies!
@@ -252,6 +253,26 @@ export class EditorComponent implements OnInit, OnDestroy, AfterViewChecked {
       }
       event.preventDefault();
     }
+  }
+
+  /**
+   * A session that ended (expiry, idle timeout) leaves an unusable editor behind: the page
+   * image and every content request carry the token, so nothing loads, nothing saves, and
+   * the snackbar that says so is long gone by the time someone who stepped away comes back
+   * -- the idle timeout fires after an hour. Go to the login page instead, which returns
+   * here once they are logged in again.
+   *
+   * Except with edits still in memory: there the snackbar is the lossless path (and the save
+   * itself asks for the password instead of ending the session, see
+   * AuthenticationService.recoverSession). Both conditions are approximations -- the action
+   * counter is reset when an auto-save is *started* and `saved` only reports the last
+   * attempt -- so they err towards staying, which costs a click, not the work.
+   */
+  private onSessionEnded() {
+    const state = this.editorService.pageStateVal;
+    if (this.autoSaver && this.autoSaver.actionsSinceLastSave > 0) { return; }
+    if (state && !state.zero && !state.saved) { return; }
+    this.router.navigate(['/login'], {queryParams: {redirect: this.router.url.split('?')[0]}});
   }
 
   private pollStatus() {
