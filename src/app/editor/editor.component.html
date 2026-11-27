@@ -19,6 +19,10 @@
       <app-api-error-card id="save-error" [apiError]="saveError"
                           (dismiss)="saveError = null"></app-api-error-card>
     }
+    @if (loadError) {
+      <app-api-error-card id="load-error" [apiError]="loadError"
+                          (dismiss)="loadError = null"></app-api-error-card>
+    }
     @if (!editorService.pageLoading) {
       <app-sheet-overlay
         [pcgts]="editorService.pageStateVal.pcgts"
@@ -26,7 +30,8 @@
         >
       </app-sheet-overlay>
     }
-    @if (editorService.isLoading) {
+    <!-- a page that failed to load never leaves the zero state, i.e. never stops "loading" -->
+    @if (editorService.isLoading && !loadError) {
       <div class="load-overlay svg-overlay">
         <app-loader-icon class="load-icon"></app-loader-icon>
       </div>

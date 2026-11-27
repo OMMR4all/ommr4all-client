@@ -100,6 +100,10 @@ export class EditorService implements OnDestroy {
   // a failed save used to be a console message only, so an expired session silently
   // stopped storing the page while the user kept annotating
   @Output() pageSaveFailed = new EventEmitter<HttpErrorResponse>();
+  // a failed load leaves the page state at zero, which the editor renders as "still
+  // loading": without this the error was kept in _apiError, which nothing ever read, and
+  // the user watched the spinner forever
+  @Output() pageLoadFailed = new EventEmitter<HttpErrorResponse>();
   @Output() currentPageChanged = new EventEmitter<PcGts>();
   @Output() predicted = new EventEmitter<PredictedEvent>();
   private _pageState = new BehaviorSubject<PageState>(null);
@@ -191,6 +195,7 @@ export class EditorService implements OnDestroy {
 
   load(book: string, page: string) {
     this._resetState();
+    this._apiError = null;
     this.actions.reset();
     const pageCom = new PageCommunication(new BookCommunication(book), page);
     this._lastPageCommunication = pageCom;
@@ -231,13 +236,17 @@ export class EditorService implements OnDestroy {
             },
             error => {
               this._apiError = apiErrorFromHttpErrorResponse(error);
+              this.pageLoadFailed.emit(error);
             }
           );
         } else {
           nextPageState();
         }
       },
-      error => { this._apiError = apiErrorFromHttpErrorResponse(error); }
+      error => {
+        this._apiError = apiErrorFromHttpErrorResponse(error);
+        this.pageLoadFailed.emit(error);
+      }
     );
   }
   update_pcgts_annotations() {

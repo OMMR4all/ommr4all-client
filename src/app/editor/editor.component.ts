@@ -23,7 +23,7 @@ import {fromEvent, interval, Subscription} from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {TaskStatusCodes} from './task';
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import {INTERACTIVE_AUTH} from '../authentication/http-context';
 import {LyricsPasteToolDialogComponent} from './dialogs/lyrics-paste-tool-dialog/lyrics-paste-tool-dialog.component';
 import {OverrideEditLockDialogComponent} from './dialogs/override-edit-lock-dialog/override-edit-lock-dialog.component';
@@ -44,7 +44,7 @@ import {WordDictionaryService} from './sheet-overlay/editor-tools/text-editor/te
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CollapsiblePanel, UserViewSettingsService} from '../user-view-settings.service';
 import {PageAssignmentsService} from '../page-assignments.service';
-import {ApiError, apiErrorFromHttpErrorResponse} from '../utils/api-error';
+import {ApiError, apiErrorFromHttpErrorResponse, ErrorCodes} from '../utils/api-error';
 import {AuthenticationService} from '../authentication/authentication.service';
 
 
@@ -86,6 +86,8 @@ export class EditorComponent implements OnInit, OnDestroy, AfterViewChecked {
   lockError: ApiError = null;
   /** Last failure of a page save; shown as a dismissible card, cleared on the next save. */
   saveError: ApiError = null;
+  /** Last failure of the page load; shown instead of the loading spinner. */
+  loadError: ApiError = null;
 
   private _pingStateInterval: any;
   public autoSaver: AutoSaver;
@@ -178,9 +180,12 @@ export class EditorComponent implements OnInit, OnDestroy, AfterViewChecked {
     }));
     this.editorService.loadBookDocumentState(this.route.snapshot.params.book_id);
 
-    this._subscription.add(this.editorService.pageStateObs.subscribe(() => {
+    this._subscription.add(this.editorService.pageStateObs.subscribe(state => {
+      // a state that is not the empty one means the load got through
+      if (this.loadError && state && !state.zero) { this.loadError = null; }
       this.changeDetector.markForCheck();
     }));
+    this._subscription.add(this.editorService.pageLoadFailed.subscribe(err => this.onPageLoadFailed(err)));
     this._subscription.add(this.editorService.pageSaveFailed.subscribe(err => {
       this.saveError = apiErrorFromHttpErrorResponse(err);
       this.changeDetector.markForCheck();
@@ -253,6 +258,22 @@ export class EditorComponent implements OnInit, OnDestroy, AfterViewChecked {
       }
       event.preventDefault();
     }
+  }
+
+  /**
+   * The page could not be loaded. Without a session that is not an error to report but a
+   * login to ask for -- the editor URL is a perfectly reasonable thing to open or reload
+   * while logged out, and nothing is in memory that a navigation could lose. Everything
+   * else becomes a card, since the editor otherwise shows its loading spinner forever.
+   */
+  private onPageLoadFailed(err: HttpErrorResponse) {
+    const apiError = apiErrorFromHttpErrorResponse(err);
+    if (apiError.errorCode === ErrorCodes.NotAuthenticated) {
+      this.router.navigate(['/login'], {queryParams: {redirect: this.router.url.split('?')[0]}});
+      return;
+    }
+    this.loadError = apiError;
+    this.changeDetector.markForCheck();
   }
 
   /**
