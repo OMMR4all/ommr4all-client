@@ -1,7 +1,11 @@
 <!-- <mat-slide-toggle  [(ngModel)]="service.useDefaultRegion" i18n>Use region type</mat-slide-toggle> -->
 
+<!-- With a line selected this is the type of that region, and changing it moves the line into a
+     block of the new type (same as the context menu). Without a selection it is the type new
+     regions get (lasso area, connected components). -->
 <mat-form-field>
-  <mat-select placeholder="Region type" i18n-placeholder [(value)]="service.regionType" [disabled]="!service.useDefaultRegion">
+  <mat-select placeholder="Region type" i18n-placeholder [(value)]="regionType"
+              [disabled]="!pageLine && !service.useDefaultRegion">
     <mat-option [value]="Type.Music" i18n="@@music">Music</mat-option>
     <mat-option [value]="Type.Lyrics" i18n="@@lyrics">Lyrics</mat-option>
     <mat-option [value]="Type.DropCapital" i18n="@@drop_capital">Drop Capital</mat-option>
@@ -13,12 +17,16 @@
   <mat-checkbox [(ngModel)]="reconstructed"
     matTooltip="Mark if this line does not exist (e.g. missing) in the original manuscript and was reconstructed through other sources instead" i18n-matTooltip
   >Reconstructed</mat-checkbox>
-  <mat-form-field>
-    <mat-select placeholder="Line start" i18n-placeholder [(value)]="startType"
-      matTooltip="Mark the line as the start of a new chant (document) or of a new strophe of the running chant" i18n-matTooltip>
-      <mat-option [value]="StartType.None" i18n>No start</mat-option>
-      <mat-option [value]="StartType.Chant" i18n>Chant start</mat-option>
-      <mat-option [value]="StartType.Strophe" i18n>Strophe start</mat-option>
-    </mat-select>
-  </mat-form-field>
+  <!-- Chant and strophe starts belong to the lyrics: a document opens with its first syllable,
+       so a music line (or a drop capital, folio number, ...) has no line start. -->
+  @if (isLyricsLine) {
+    <mat-form-field>
+      <mat-select placeholder="Line start" i18n-placeholder [(value)]="startType"
+        matTooltip="Mark the line as the start of a new chant (document) or of a new strophe of the running chant" i18n-matTooltip>
+        <mat-option [value]="StartType.None" i18n>No start</mat-option>
+        <mat-option [value]="StartType.Chant" i18n>Chant start</mat-option>
+        <mat-option [value]="StartType.Strophe" i18n>Strophe start</mat-option>
+      </mat-select>
+    </mat-form-field>
+  }
 }

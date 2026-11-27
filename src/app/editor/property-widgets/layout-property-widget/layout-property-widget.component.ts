@@ -23,6 +23,31 @@ export class LayoutPropertyWidgetComponent implements OnInit {
   ngOnInit() {
   }
 
+  /**
+   * The type of the selected region, or -- with nothing selected -- the type new regions get.
+   * Setting it on a selected line moves that line into a new block of the requested type, the
+   * same way the region type context menu does it.
+   */
+  get regionType(): BlockType {
+    return this.pageLine ? this.pageLine.getBlock().type : this.service.regionType;
+  }
+
+  set regionType(type: BlockType) {
+    if (!this.pageLine) {
+      this.service.regionType = type;
+      return;
+    }
+    const block = this.pageLine.getBlock();
+    if (block.type === type) { return; }
+    this.actions.startAction(ActionType.LayoutChangeType, [this.pageLine]);
+    this.actions.attachLine(this.actions.addNewBlock(block.page, type), this.pageLine);
+    this.actions.finishAction();
+  }
+
+  get isLyricsLine(): boolean {
+    return this.pageLine && this.pageLine.getBlock().type === BlockType.Lyrics;
+  }
+
   get reconstructed() {
     return this.pageLine.reconstructed;
   }
