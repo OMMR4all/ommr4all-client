@@ -32,9 +32,28 @@ export interface ApiError {
   errorCode: ErrorCodes;
 }
 
+/**
+ * The error body as the server sent it, or null.
+ *
+ * Angular only parses it into an object when the request asked for JSON. A request with
+ * `responseType: 'text'` - the SVG preview is one - hands the body over as a string, and
+ * without parsing it here the server's message would be dropped in favour of the generic
+ * "Unknown error" below.
+ */
+const apiErrorOf = (body: any): ApiError | null => {
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return null;   // a plain-text body (e.g. a proxy error page), nothing to read
+    }
+  }
+  return body && body.errorCode ? body as ApiError : null;
+};
+
 export const apiErrorFromHttpErrorResponse = (resp: HttpErrorResponse) => {
-  const apiError = resp.error as ApiError;
-  if (apiError && apiError.errorCode) {
+  const apiError = apiErrorOf(resp.error);
+  if (apiError) {
     return apiError;
   } else if (resp.status === 401) {
     // No usable token. Whether a session ended or there never was one is not decidable
