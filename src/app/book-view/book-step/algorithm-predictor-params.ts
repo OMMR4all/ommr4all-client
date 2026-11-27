@@ -260,7 +260,7 @@ export const algorithmGroupTypesMapping = new Map<AlgorithmGroups, AlgorithmType
     [AlgorithmGroups.Layout, [AlgorithmTypes.LayoutSimpleLyrics, AlgorithmTypes.LayoutComplexStandard]],
     // deactivated: SymbolsPC, SymbolsSQ2SQNautilus — not registered in omr/steps/step.py on
     // the server, so predicting with them fails; offering them here only produces 500s
-    [AlgorithmGroups.Symbols, [AlgorithmTypes.SymbolsPCTorch]],
+    [AlgorithmGroups.Symbols, [AlgorithmTypes.SymbolsPCTorch, AlgorithmTypes.SymbolsSQ2SQGuppy]],
     [AlgorithmGroups.Text, [AlgorithmTypes.TextGuppy, AlgorithmTypes.TextLLM]], // deactivated: TextCalamari, TextNautilus (see above)
     [AlgorithmGroups.Syllables, [AlgorithmTypes.SyllablesFromTextTorch, AlgorithmTypes.SyllablesInOrder] ], // deactivated: AlgorithmTypes.SyllablesFromText,
     [AlgorithmGroups.Documents, [AlgorithmTypes.TextDocuments]],
@@ -282,6 +282,7 @@ export const algorithmTypesGroupMapping = new Map<AlgorithmTypes, AlgorithmGroup
     [AlgorithmTypes.SymbolsPC, AlgorithmGroups.Symbols],
     [AlgorithmTypes.SymbolsPCTorch, AlgorithmGroups.Symbols],
     [AlgorithmTypes.SymbolsSQ2SQNautilus, AlgorithmGroups.Symbols],
+    [AlgorithmTypes.SymbolsSQ2SQGuppy, AlgorithmGroups.Symbols],
 
     [AlgorithmTypes.TextCalamari, AlgorithmGroups.Text],
     [AlgorithmTypes.TextNautilus, AlgorithmGroups.Text],
