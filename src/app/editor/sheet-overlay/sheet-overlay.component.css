@@ -90,8 +90,8 @@ svg {
 
 /* after the block type colours: same specificity, so the start type wins */
 ::ng-deep .documentstart.region {
-  fill: var(--ommr-document-start-color, chartreuse);
-  stroke: var(--ommr-document-start-color, chartreuse);
+  fill: var(--ommr-document-start-color, gray);
+  stroke: var(--ommr-document-start-color, gray);
 }
 
 ::ng-deep .strophestart.region {

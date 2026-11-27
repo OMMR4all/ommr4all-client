@@ -156,8 +156,12 @@ export const APPEARANCE_SETTINGS: AppearanceSettingDef[] = [
    cssVar: '--ommr-region-drop-capital-color', default: '#800080'},
   {id: 'regions.folioNumber', group: 'regions', label: $localize`Folio number region`, kind: 'color',
    cssVar: '--ommr-region-folio-number-color', default: '#87cefa'},
+  // gray, as a chant start looked before it had a colour of its own: the class string of the
+  // shading polygon was concatenated without a separator ('documentstartlyrics'), so neither
+  // the block type nor the start type matched and the polygon kept the default black fill at
+  // the shading opacity
   {id: 'regions.documentStart', group: 'regions', label: $localize`Document start region`, kind: 'color',
-   cssVar: '--ommr-document-start-color', default: '#7fff00'},
+   cssVar: '--ommr-document-start-color', default: '#808080'},
   {id: 'regions.documentStartMarker', group: 'regions', label: $localize`Document start marker`, kind: 'color',
    cssVar: '--ommr-document-start-marker-color', default: '#9902ff'},
   {id: 'regions.stropheStart', group: 'regions', label: $localize`Strophe start region`, kind: 'color',
